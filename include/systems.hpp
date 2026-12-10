@@ -26,6 +26,7 @@ void run_claw_test();
 namespace intake {
 
 void initialize(int port);
+void hold();
 void forward(unsigned int speed);
 void reverse(unsigned int speed);
 void stop();

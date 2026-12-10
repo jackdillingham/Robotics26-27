@@ -6,13 +6,13 @@
 // PORTS
 ///
 
-// drive
-#define BRD_PORT -2
-#define MRD_PORT 3
-#define FRD_PORT 4
-#define BLD_PORT -5
-#define MLD_PORT -6
-#define FLD_PORT 7
+// Drive forward points toward the lift and intake.
+#define BLD_PORT -4
+#define MLD_PORT -3
+#define FLD_PORT 2
+#define BRD_PORT -7
+#define MRD_PORT 6
+#define FRD_PORT 5
 
 // lift
 #define LIFTL_PORT -16
@@ -37,9 +37,9 @@
 pros::Controller master(pros::E_CONTROLLER_MASTER);
 
 // left motor group
-pros::MotorGroup left_motor_group({BLD_PORT, MLD_PORT, FLD_PORT}, pros::MotorGears::blue);
+pros::MotorGroup left_motor_group({BLD_PORT, MLD_PORT, FLD_PORT}, pros::MotorGears::green);
 // right motor group
-pros::MotorGroup right_motor_group({BRD_PORT, MRD_PORT, FRD_PORT}, pros::MotorGears::green);
+pros::MotorGroup right_motor_group({BRD_PORT, MRD_PORT, FRD_PORT}, pros::MotorGears::blue);
 
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&left_motor_group, // left motor group
@@ -55,12 +55,12 @@ pros::Imu imu(10);
 
 
 // horizontal tracking wheel encoder
-pros::Rotation horizontal_encoder(H_ODOM_PORT);
+pros::Rotation horizontal_encoder(-H_ODOM_PORT);
 // vertical tracking wheel encoder
-pros::Rotation vertical_encoder(V_ODOM_PORT);
+pros::Rotation vertical_encoder(-V_ODOM_PORT);
 
 // horizontal tracking wheel
-lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_encoder, 2, 0.5);
+lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_encoder, 2, -0.5);
 // vertical tracking wheel
 lemlib::TrackingWheel vertical_tracking_wheel(&vertical_encoder, 2, 0);
 
@@ -73,19 +73,19 @@ lemlib::OdomSensors sensors(&vertical_tracking_wheel, // vertical tracking wheel
 );
 
 // lateral PID controller
-lemlib::ControllerSettings lateral_controller(15, // proportional gain (kP)
+lemlib::ControllerSettings lateral_controller(7, // proportional gain (kP)
                                               1, // integral gain (kI)
-                                              3, // derivative gain (kD)
+                                              6, // derivative gain (kD)
                                               3, // anti windup
                                               1, // small error range, in inches
                                               100, // small error range timeout, in milliseconds
                                               3, // large error range, in inches
                                               500, // large error range timeout, in milliseconds
-                                              20 // maximum acceleration (slew)
+                                              5 // maximum acceleration (slew)
 );
 
 // angular PID controller
-lemlib::ControllerSettings angular_controller(2, // proportional gain (kP)
+lemlib::ControllerSettings angular_controller(3, // proportional gain (kP)
                                               0, // integral gain (kI)
                                               10, // derivative gain (kD)
                                               3, // anti windup
@@ -93,7 +93,7 @@ lemlib::ControllerSettings angular_controller(2, // proportional gain (kP)
                                               100, // small error range timeout, in milliseconds
                                               3, // large error range, in degrees
                                               500, // large error range timeout, in milliseconds
-                                              0 // maximum acceleration (slew)
+                                              10 // maximum acceleration (slew)
 );
 
 // create the chassis
@@ -103,10 +103,10 @@ lemlib::Chassis chassis(drivetrain, // drivetrain settings
                         sensors // odometry sensors
 );
 
-pros::Distance distFront(12);
-pros::Distance distBack(13);
-pros::Distance distLeft(14);
-pros::Distance distRight(20);
+pros::Distance distFront(13);
+pros::Distance distBack(12);
+pros::Distance distLeft(20);
+pros::Distance distRight(14);
 
 constexpr bool MCL_METAL_PERIMETER = false;
 constexpr double MCL_FIELD_SIDE = MCL_METAL_PERIMETER ? 140.50 : 140.40;
@@ -114,10 +114,10 @@ constexpr double MCL_FIELD_SIDE = MCL_METAL_PERIMETER ? 140.50 : 140.40;
 // Verify offsets and facing angles on the robot.
 constexpr bool MCL_GEOMETRY_CONFIGURED = true;
 localization::MCL mcl(chassis, {
-    {&distFront, 6.25, -4,     0}, // front-facing
-    {&distBack,  -7, 4.125, 180}, // rear-facing
-    {&distLeft,  -2.25, -6.5, 270}, // left-facing
-    {&distRight, -2.25, 6.5,   90}  // right-facing
+    {&distFront, 7, -4.125,    0}, // front-facing
+    {&distBack, -6.25, 4,    180}, // rear-facing
+    {&distLeft,   2.25, -6.5, 270}, // left-facing
+    {&distRight,  2.25, 6.5,   90}  // right-facing
 }, {MCL_FIELD_SIDE, MCL_FIELD_SIDE, 0, 0}); // Origin at field center.
 
 // Used by both competition autonomous and RoboDash's direct routine calls.
@@ -230,8 +230,11 @@ void competition_initialize() {
 void autonomous() {
   
   mcl.enable();
+  chassis.setPose(0,0,0);
 
   selector.run_auton();
+
+  intake::hold();
 
   //lemlib::Pose startPoseTest(23, 23, 0);
   //mcl.setPose(startPoseTest);
@@ -293,7 +296,7 @@ void opcontrol() {
                       pose.x, pose.y, pose.theta);
         console.clear();
         console.println(line);
-        pros::delay(200);
+        //pros::delay(200);
 
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X) && master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
           Autons::Skills();

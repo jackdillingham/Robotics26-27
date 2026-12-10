@@ -377,6 +377,12 @@ namespace intake {
 
 void initialize(int port) {
     intake_motor = std::make_unique<pros::Motor>(static_cast<std::int8_t>(port));
+
+    intake_motor->set_brake_mode(MOTOR_BRAKE_HOLD);
+}
+
+void hold() {
+    intake_motor->set_brake_mode(MOTOR_BRAKE_HOLD);
 }
 
 void forward(unsigned int speed) {
@@ -384,7 +390,7 @@ void forward(unsigned int speed) {
         console.println("intake forward failed: intake is not initialized");
         return;
     }
-    if (intake_motor->move(static_cast<std::int32_t>(std::min(speed, 127u))) == PROS_ERR) {
+    if (intake_motor->move(-static_cast<std::int32_t>(std::min(speed, 127u))) == PROS_ERR) {
         console.println("intake forward failed: motor command error");
     }
 }
@@ -394,7 +400,7 @@ void reverse(unsigned int speed) {
         console.println("intake reverse failed: intake is not initialized");
         return;
     }
-    if (intake_motor->move(-static_cast<std::int32_t>(std::min(speed, 127u))) == PROS_ERR) {
+    if (intake_motor->move(static_cast<std::int32_t>(std::min(speed, 127u))) == PROS_ERR) {
         console.println("intake reverse failed: motor command error");
     }
 }

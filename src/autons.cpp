@@ -2,16 +2,20 @@
 #include "main.h" // IWYU pragma: keep
 #include "autons.hpp"
 
+#include <cstdio>
+
+extern pros::Imu imu;
+
 #define GAME_SPEED 110
 #define SLOW_SPEED 40
-#define SKILLS_SPEED 100
+#define SKILLS_SPEED 65
 
 
-const lemlib::Pose BL_START_POSE(60.5, -58.75, 270);
-const lemlib::Pose BR_START_POSE(0, 0, 0);
-const lemlib::Pose RL_START_POSE(49.75, -61.5, 90);
-const lemlib::Pose RR_START_POSE(49.75, 61.5, 90);
-const lemlib::Pose SKILLS_START_POSE(-57.0, 58.5, 270);
+const lemlib::Pose BL_START_POSE(60.5, -58.75, 90);
+const lemlib::Pose BR_START_POSE(0, 0, 180);
+const lemlib::Pose RL_START_POSE(49.75, -61.5, 270);
+const lemlib::Pose RR_START_POSE(49.75, 61.5, 270);
+const lemlib::Pose SKILLS_START_POSE(-57.0, 58.5, 90);
 
 extern rd::Console console;
 
@@ -33,10 +37,10 @@ void Autons::BlueLeft() {
     start_mcl_auton(BL_START_POSE);
 
 
-    chassis.moveToPoint(10, 10, 4000, {.maxSpeed=SLOW_SPEED});
+    chassis.moveToPoint(10, 10, 4000, {.forwards=false, .maxSpeed=SLOW_SPEED});
     chassis.waitUntilDone();
 
-    chassis.moveToPose(20, 20, 180, 4000, {.maxSpeed=GAME_SPEED});
+    chassis.moveToPose(20, 20, 0, 4000, {.forwards=false, .maxSpeed=GAME_SPEED});
     chassis.waitUntilDone();
     mcl.disable();
 }
@@ -44,9 +48,9 @@ void Autons::BlueLeft() {
 void Autons::BlueRight() {
   chassis.setBrakeMode(pros::E_MOTOR_BRAKE_BRAKE);
   //start_mcl_auton(BR_START_POSE);
-  chassis.setPose(0,0,0);
+  chassis.setPose(BR_START_POSE);
 
-  chassis.moveToPoint(0, 20, 4000);
+  chassis.moveToPoint(0, 20, 4000, {.forwards=false});
   chassis.waitUntilDone();
   mcl.disable();
 }
@@ -57,7 +61,7 @@ void Autons::RedLeft() {
 
   lift::move_to_height(10, 127);
 
-  chassis.moveToPose(27, -40, 0, 2500, {.forwards=false});
+  chassis.moveToPose(27, -40, 180, 2500, {.forwards=true});
   //lift::up();
   //lift::close();
   pros::delay(100);
@@ -73,7 +77,7 @@ void Autons::RedLeft() {
   pros::delay(700);
   mcl.disable();
   
-  //chassis.moveToPose(27, -64, 90, 4000, {.maxSpeed=SLOW_SPEED});
+  //chassis.moveToPose(27, -64, 270, 4000, {.forwards=false, .maxSpeed=SLOW_SPEED});
   //chassis.waitUntilDone();
 
 
@@ -85,7 +89,7 @@ void Autons::RedRight() {
 
   lift::move_to_height(10, 127);
 
-  chassis.moveToPose(27, 40, 0, 2500, {.forwards=false});
+  chassis.moveToPose(27, 40, 180, 2500, {.forwards=true});
   //lift::up();
   //lift::close();
   pros::delay(100);
@@ -101,7 +105,7 @@ void Autons::RedRight() {
   pros::delay(700);
   mcl.disable();
   
-  //chassis.moveToPose(27, -64, 90, 4000, {.maxSpeed=SLOW_SPEED});
+  //chassis.moveToPose(27, -64, 270, 4000, {.forwards=false, .maxSpeed=SLOW_SPEED});
   //chassis.waitUntilDone();
 
 
@@ -115,22 +119,37 @@ ASSET(pinnacle_04_txt);
 ASSET(pinnacle_05_txt);
 
 void Autons::Skills() {
-  start_mcl_auton(SKILLS_START_POSE);
+  mcl.disable();
+  chassis.setPose(SKILLS_START_POSE);
+  intake::forward(70);
 
-  chassis.moveToPose(-26.0, 58.5, 270, 4000, {.forwards=false, .maxSpeed = 90});
+  chassis.moveToPoint(-54, 58.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.turnToPoint(-40, 46.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.moveToPoint(-40, 46.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.moveToPoint(-52, 58.5, 4000, {.forwards=false, .maxSpeed = SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.turnToHeading(90, 4000, {.maxSpeed=SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.moveToPoint(-46.2, 58.5, 4000, {.maxSpeed = SKILLS_SPEED});
   lift::move_to_height(10, 127);
   chassis.waitUntilDone();
 
-  chassis.turnToHeading(31, 4000);
+  chassis.moveToPoint(-43, 31, 4000, {.maxSpeed=SKILLS_SPEED});
   chassis.waitUntilDone();
 
-  //return;
-
-  chassis.moveToPoint(-43, 31, 4000, {.forwards=false, .maxSpeed=90});
-  chassis.waitUntilDone();
-
-  lift::move_to_height(6.5, 127);
+  lift::move_to_height(6.5, 20);
   pros::delay(500);
-  lift::open();
+  intake::forward(127);
+  pros::delay(500);
+  intake::stop();
+  intake::hold();
   pros::delay(4000);
 }
