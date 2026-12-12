@@ -8,7 +8,7 @@ extern pros::Imu imu;
 
 #define GAME_SPEED 110
 #define SLOW_SPEED 40
-#define SKILLS_SPEED 65
+#define SKILLS_SPEED 95
 
 
 const lemlib::Pose BL_START_POSE(60.5, -58.75, 90);
@@ -121,15 +121,15 @@ ASSET(pinnacle_05_txt);
 void Autons::Skills() {
   mcl.disable();
   chassis.setPose(SKILLS_START_POSE);
-  intake::forward(70);
+  //intake::forward(70);
 
   chassis.moveToPoint(-54, 58.5, 4000, {.maxSpeed = SKILLS_SPEED});
   chassis.waitUntilDone();
 
-  chassis.turnToPoint(-40, 46.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  chassis.turnToPoint(-37, 43.5, 4000, {.maxSpeed = SKILLS_SPEED});
   chassis.waitUntilDone();
 
-  chassis.moveToPoint(-40, 46.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  chassis.moveToPoint(-37, 43.5, 4000, {.maxSpeed = SKILLS_SPEED});
   chassis.waitUntilDone();
 
   chassis.moveToPoint(-52, 58.5, 4000, {.forwards=false, .maxSpeed = SKILLS_SPEED});
@@ -142,14 +142,35 @@ void Autons::Skills() {
   lift::move_to_height(10, 127);
   chassis.waitUntilDone();
 
-  chassis.moveToPoint(-43, 31, 4000, {.maxSpeed=SKILLS_SPEED});
+  chassis.moveToPoint(-46, 30, 4000, {.maxSpeed=SKILLS_SPEED});
   chassis.waitUntilDone();
 
   lift::move_to_height(6.5, 20);
   pros::delay(500);
-  intake::forward(127);
-  pros::delay(500);
+  intake::reverse(70);
+  pros::delay(1000);
   intake::stop();
   intake::hold();
-  pros::delay(4000);
+
+  chassis.moveToPose(-37, 58.5, 270, 4000, {.forwards=false, .maxSpeed=SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.moveToPoint(-57.5, 57.5, 4000, {.maxSpeed=SKILLS_SPEED});
+  //chassis.waitUntil(7);
+  intake::forward(80);
+  //chassis.cancelAllMotions();
+  //chassis.moveToPose(-59, 57.5, 270, 4000, {.maxSpeed=(SKILLS_SPEED/2)});
+  chassis.waitUntilDone();
+
+  pros::delay(800);
+
+  chassis.moveToPose(-37, 58.5, 270, 4000, {.forwards=false, .maxSpeed=SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.moveToPoint(-46, 30, 4000, {.maxSpeed=SKILLS_SPEED});
+  lift::move_to_height(11, 110);
+  chassis.waitUntilDone();
+  intake::reverse(70);
+  lift::move_to_height(6.5);
+  pros::delay(1000);
 }
