@@ -1,4 +1,5 @@
 #include "main.h" // IWYU pragma: keep
+#include "autons.hpp"
 #include "lemlib/api.hpp" // IWYU pragma: keep
 #include <algorithm> // IWYU pragma: keep
 
@@ -73,19 +74,19 @@ lemlib::OdomSensors sensors(&vertical_tracking_wheel, // vertical tracking wheel
 );
 
 // lateral PID controller
-lemlib::ControllerSettings lateral_controller(7, // proportional gain (kP)
+lemlib::ControllerSettings lateral_controller(9, // proportional gain (kP)
                                               0, // integral gain (kI)
-                                              6, // derivative gain (kD)
+                                              4, // derivative gain (kD)
                                               3, // anti windup
-                                              1, // small error range, in inches
+                                              1.5, // small error range, in inches
                                               100, // small error range timeout, in milliseconds
-                                              2, // large error range, in inches
-                                              500, // large error range timeout, in milliseconds
+                                              2.5, // large error range, in inches
+                                              250, // large error range timeout, in milliseconds
                                               5 // maximum acceleration (slew)
 );
 
 // angular PID controller
-lemlib::ControllerSettings angular_controller(3, // proportional gain (kP)
+lemlib::ControllerSettings angular_controller(4, // proportional gain (kP)
                                               0, // integral gain (kI)
                                               10, // derivative gain (kD)
                                               3, // anti windup
@@ -212,8 +213,9 @@ void disabled() { mcl.disable(); }
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
-void competition_initialize() {
 
+void competition_initialize() {
+  
 }
 
 /**
@@ -232,7 +234,8 @@ void autonomous() {
   mcl.enable();
   chassis.setPose(0,0,0);
 
-  selector.run_auton();
+  //selector.run_auton();
+  Autons::Skills();
 
   intake::hold();
 
@@ -300,8 +303,8 @@ void opcontrol() {
 
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X) && master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
           Autons::Skills();
-          return;
         }
+        
 
         // delay to save resources
         pros::delay(25); // Run for 20 ms then update

@@ -2,20 +2,20 @@
 #include "main.h" // IWYU pragma: keep
 #include "autons.hpp"
 
-#include <cstdio>
+//#include <cstdio>
 
 extern pros::Imu imu;
 
 #define GAME_SPEED 110
 #define SLOW_SPEED 40
-#define SKILLS_SPEED 95
+#define SKILLS_SPEED 90
 
 
 const lemlib::Pose BL_START_POSE(60.5, -58.75, 90);
 const lemlib::Pose BR_START_POSE(0, 0, 180);
 const lemlib::Pose RL_START_POSE(49.75, -61.5, 270);
 const lemlib::Pose RR_START_POSE(49.75, 61.5, 270);
-const lemlib::Pose SKILLS_START_POSE(-57.0, 58.5, 90);
+const lemlib::Pose SKILLS_START_POSE(-57.5, 58.5, 90);
 
 extern rd::Console console;
 
@@ -123,54 +123,63 @@ void Autons::Skills() {
   chassis.setPose(SKILLS_START_POSE);
   //intake::forward(70);
 
-  chassis.moveToPoint(-54, 58.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  chassis.moveToPoint(-52, 58.5, 4000, {.maxSpeed = SKILLS_SPEED});
   chassis.waitUntilDone();
 
-  chassis.turnToPoint(-37, 43.5, 4000, {.maxSpeed = SKILLS_SPEED});
-  chassis.waitUntilDone();
+  //chassis.turnToPoint(-37, 43.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  //chassis.waitUntilDone();
 
   chassis.moveToPoint(-37, 43.5, 4000, {.maxSpeed = SKILLS_SPEED});
   chassis.waitUntilDone();
 
-  chassis.moveToPoint(-52, 58.5, 4000, {.forwards=false, .maxSpeed = SKILLS_SPEED});
+  chassis.moveToPoint(-48,54.5, 4000, {.forwards=false, .maxSpeed = SKILLS_SPEED});
   chassis.waitUntilDone();
 
-  chassis.turnToHeading(90, 4000, {.maxSpeed=SKILLS_SPEED});
-  chassis.waitUntilDone();
+  //chassis.turnToHeading(90, 4000, {.maxSpeed=SKILLS_SPEED});
+  //chassis.waitUntilDone();
 
-  chassis.moveToPoint(-46.2, 58.5, 4000, {.maxSpeed = SKILLS_SPEED});
+  //chassis.moveToPoint(-46.2, 58.5, 4000, {.maxSpeed = SKILLS_SPEED});
   lift::move_to_height(10, 127);
-  chassis.waitUntilDone();
+  //chassis.waitUntilDone();
 
-  chassis.moveToPoint(-46, 30, 4000, {.maxSpeed=SKILLS_SPEED});
+  chassis.moveToPose(-42, 31.5, 180, 2000, {.maxSpeed=SKILLS_SPEED});
   chassis.waitUntilDone();
 
   lift::move_to_height(6.5, 20);
   pros::delay(500);
-  intake::reverse(70);
-  pros::delay(1000);
-  intake::stop();
-  intake::hold();
+  intake::reverse(110);
+  pros::delay(500);
+  //intake::stop();
+  //intake::hold();
 
-  chassis.moveToPose(-37, 58.5, 270, 4000, {.forwards=false, .maxSpeed=SKILLS_SPEED});
+  chassis.moveToPoint(-44.5, 38, 4000, {.forwards=false, .maxSpeed=SKILLS_SPEED});
   chassis.waitUntilDone();
 
-  chassis.moveToPoint(-57.5, 57.5, 4000, {.maxSpeed=SKILLS_SPEED});
+  //return;
+
+  chassis.moveToPose(-37, 61, 270, 2800, {.forwards=false, .maxSpeed=SKILLS_SPEED});
+  chassis.waitUntilDone();
+
+  chassis.moveToPoint(-58, 56.5, 2000, {.maxSpeed=SKILLS_SPEED});
   //chassis.waitUntil(7);
   intake::forward(80);
   //chassis.cancelAllMotions();
   //chassis.moveToPose(-59, 57.5, 270, 4000, {.maxSpeed=(SKILLS_SPEED/2)});
   chassis.waitUntilDone();
+  //lift::move_to_height(8);
 
-  pros::delay(800);
+  pros::delay(350);
 
-  chassis.moveToPose(-37, 58.5, 270, 4000, {.forwards=false, .maxSpeed=SKILLS_SPEED});
+  chassis.moveToPose(-37, 58.5, 270, 2000, {.forwards=false, .maxSpeed=SKILLS_SPEED});
+  lift::move_to_height(13, 127);
   chassis.waitUntilDone();
 
-  chassis.moveToPoint(-46, 30, 4000, {.maxSpeed=SKILLS_SPEED});
-  lift::move_to_height(11, 110);
+  chassis.moveToPoint(-41, 32, 4000, {.maxSpeed=SKILLS_SPEED});
+  lift::move_to_height(13, 110);
   chassis.waitUntilDone();
   intake::reverse(70);
-  lift::move_to_height(6.5);
+  lift::move_to_height(10, 20);
+  pros::delay(150);
+  intake::reverse(127);
   pros::delay(1000);
 }
