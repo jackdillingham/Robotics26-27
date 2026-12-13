@@ -20,11 +20,17 @@
 #define LIFT_ROTATION_PORT 15
 
 // odom
-#define H_ODOM_PORT 19
-#define V_ODOM_PORT 18
+#define H_ODOM_PORT -19
+#define V_ODOM_PORT -18
 
 // intake
 #define INTAKE_PORT 17  // NOT CODED
+
+// MCL sensors
+#define MCL_LEFT_PORT 20
+#define MCL_RIGHT_PORT 14
+#define MCL_FRONT_PORT 13
+#define MCL_BACK_PORT 12
 
 // pnuematics
 #define CLAW_OPEN_PORT 'B'
@@ -54,7 +60,7 @@ ez::Drive chassis(
 //  - you should get positive values on the encoders going FORWARD and RIGHT
 // - `2.75` is the wheel diameter
 // - `4.0` is the distance from the center of the wheel to the center of the robot
-ez::tracking_wheel horiz_tracker(H_ODOM_PORT, 2, -0.5);  // This tracking wheel is perpendicular to the drive wheels
+ez::tracking_wheel horiz_tracker(H_ODOM_PORT, 2, 0.5);  // This tracking wheel is perpendicular to the drive wheels
 ez::tracking_wheel vert_tracker(V_ODOM_PORT, 2, 0.0);   // This tracking wheel is parallel to the drive wheels
 
 /**
@@ -72,15 +78,15 @@ void initialize() {
   // Look at your horizontal tracking wheel and decide if it's in front of the midline of your robot or behind it
   //  - change `back` to `front` if the tracking wheel is in front of the midline
   //  - ignore this if you aren't using a horizontal tracker
-  // chassis.odom_tracker_back_set(&horiz_tracker);
+  chassis.odom_tracker_back_set(&horiz_tracker);
   // Look at your vertical tracking wheel and decide if it's to the left or right of the center of the robot
   //  - change `left` to `right` if the tracking wheel is to the right of the centerline
   //  - ignore this if you aren't using a vertical tracker
-  // chassis.odom_tracker_left_set(&vert_tracker);
+  chassis.odom_tracker_left_set(&vert_tracker);
 
   // Configure your chassis controls
   chassis.opcontrol_curve_buttons_toggle(true);   // Enables modifying the controller curve with buttons on the joysticks
-  chassis.opcontrol_drive_activebrake_set(0.0);   // Sets the active brake kP. We recommend ~2.  0 will disable.
+  chassis.opcontrol_drive_activebrake_set(2.0);   // Sets the active brake kP. We recommend ~2.  0 will disable.
   chassis.opcontrol_curve_default_set(0.0, 0.0);  // Defaults for curve. If using tank, only the first parameter is used. (Comment this line out if you have an SD card!)
 
   // Set the drive to your own constants from autons.cpp!
