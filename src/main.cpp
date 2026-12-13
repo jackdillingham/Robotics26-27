@@ -25,7 +25,7 @@
 #define V_ODOM_PORT 18
 
 // intake
-#define INTAKE_PORT 17  // NOT CODED
+#define INTAKE_PORT 17
 
 // pnuematics
 #define CLAW_OPEN_PORT 'B'
