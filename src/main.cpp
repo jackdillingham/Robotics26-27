@@ -1,5 +1,39 @@
 #include "main.h"
 
+///
+// PORTS
+///
+
+// Drive forward points toward the lift and intake.
+#define BLD_PORT -4
+#define MLD_PORT -3
+#define FLD_PORT 2
+#define BRD_PORT -7
+#define MRD_PORT 6
+#define FRD_PORT 5
+
+#define IMU_PORT 10
+
+// lift
+#define LIFTL_PORT -16
+#define LIFTR_PORT 1
+#define LIFT_ROTATION_PORT 15
+
+// odom
+#define H_ODOM_PORT 19
+#define V_ODOM_PORT 18
+
+// intake
+#define INTAKE_PORT 17  // NOT CODED
+
+// pnuematics
+#define CLAW_OPEN_PORT 'B'
+#define CLAW_DOWN_PORT 'A'
+
+
+
+
+
 /////
 // For installation, upgrading, documentations, and tutorials, check out our website!
 // https://ez-robotics.github.io/EZ-Template/
@@ -8,20 +42,20 @@
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
-    {1, 2, 3},     // Left Chassis Ports (negative port will reverse it!)
-    {-4, -5, -6},  // Right Chassis Ports (negative port will reverse it!)
+    {BLD_PORT, MLD_PORT, FLD_PORT},     // Left Chassis Ports (negative port will reverse it!)
+    {BRD_PORT, MRD_PORT, FRD_PORT},  // Right Chassis Ports (negative port will reverse it!)
 
-    7,      // IMU Port
-    4.125,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
-    343);   // Wheel RPM = cartridge * (motor gear / wheel gear)
+    IMU_PORT,      // IMU Port
+    4,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
+    360);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
 // Uncomment the trackers you're using here!
 // - `8` and `9` are smart ports (making these negative will reverse the sensor)
 //  - you should get positive values on the encoders going FORWARD and RIGHT
 // - `2.75` is the wheel diameter
 // - `4.0` is the distance from the center of the wheel to the center of the robot
-// ez::tracking_wheel horiz_tracker(8, 2.75, 4.0);  // This tracking wheel is perpendicular to the drive wheels
-// ez::tracking_wheel vert_tracker(9, 2.75, 4.0);   // This tracking wheel is parallel to the drive wheels
+ez::tracking_wheel horiz_tracker(H_ODOM_PORT, 2, -0.5);  // This tracking wheel is perpendicular to the drive wheels
+ez::tracking_wheel vert_tracker(V_ODOM_PORT, 2, 0.0);   // This tracking wheel is parallel to the drive wheels
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -31,7 +65,7 @@ ez::Drive chassis(
  */
 void initialize() {
   // Print our branding over your terminal :D
-  ez::ez_template_print();
+  //ez::ez_template_print();
 
   pros::delay(500);  // Stop the user from doing anything while legacy ports configure
 
@@ -56,7 +90,7 @@ void initialize() {
   // chassis.opcontrol_curve_buttons_left_set(pros::E_CONTROLLER_DIGITAL_LEFT, pros::E_CONTROLLER_DIGITAL_RIGHT);  // If using tank, only the left side is used.
   // chassis.opcontrol_curve_buttons_right_set(pros::E_CONTROLLER_DIGITAL_Y, pros::E_CONTROLLER_DIGITAL_A);
 
-  // Autonomous Selector using LLEMU
+  /* Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
       {"Drive\n\nDrive forward and come back", drive_example},
       {"Turn\n\nTurn 3 times.", turn_example},
@@ -73,10 +107,11 @@ void initialize() {
       {"Boomerang Pure Pursuit\n\nGo to (0, 24, 45) on the way to (24, 24) then come back to (0, 0, 0)", odom_boomerang_injected_pure_pursuit_example},
       {"Measure Offsets\n\nThis will turn the robot a bunch of times and calculate your offsets for your tracking wheels.", measure_offsets},
   });
+  */
 
   // Initialize chassis and auton selector
   chassis.initialize();
-  ez::as::initialize();
+  //ez::as::initialize();
   master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
 }
 
