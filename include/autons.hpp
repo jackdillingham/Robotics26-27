@@ -17,13 +17,13 @@ extern const lemlib::Pose SKILLS_START_POSE;
 
 namespace Autons {
 
-	 void BlueLeft();
-	 void BlueRight();
-	 void RedLeft();
-	 void RedRight();
-	 void Skills();
-   void TestAuto();
+	void BlueLeft();
+	void BlueRight();
+	void RedLeft();
+	void RedRight();
+	void Skills();
+   	void TestAuto();
 
-};
+} // namespace Autons
 
 #endif
