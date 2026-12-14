@@ -1,4 +1,5 @@
 #include "main.h" // IWYU pragma: keep
+#include "systems.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -103,8 +104,8 @@ static bool run_to_angle(double targetAngle, int maxSpeed) {
     constexpr double positionTolerance = 3;
     constexpr uint32_t timeoutMs = 6000;
 
-    lemlib::PID liftPid(kP, kI, kD);
-    liftPid.reset();
+    ez::PID liftPid(kP, kI, kD);
+    liftPid.target_set(targetAngle);
 
     uint32_t startTime = pros::millis();
     uint32_t settledSince = 0;
@@ -121,7 +122,7 @@ static bool run_to_angle(double targetAngle, int maxSpeed) {
         const uint32_t now = pros::millis();
         const double currentAngle = position / 100.0;
         const double error = targetAngle - currentAngle;
-        const double output = -liftPid.update(error);
+        const double output = -liftPid.compute(currentAngle);
 
         if (lift_motors->move(static_cast<std::int32_t>(
                 std::clamp(output, -static_cast<double>(maxSpeed), static_cast<double>(maxSpeed)))) == PROS_ERR) {
