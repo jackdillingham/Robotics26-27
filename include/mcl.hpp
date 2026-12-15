@@ -2,7 +2,7 @@
 #define MCL_HPP
 
 #include "EZ-Template/api.hpp"
-#include "pros/distance.hpp"
+#include "api.h"
 
 #include <memory>
 #include <random>

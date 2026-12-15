@@ -24,26 +24,7 @@ static std::unique_ptr<pros::Motor> intake_motor;
 
 namespace lift {
 
-static bool set_claw_up_and_closed() {
-    if (!claw_mutex.take()) {
-        console.println("claw update failed: could not lock claw controls");
-        return false;
-    }
-
-    if (!claw_open || !claw_down) {
-        claw_mutex.give();
-        return false;
-    }
-
-    claw_opened = false;
-    claw_downed = false;
-    claw_open->set_value(true);
-    claw_down->set_value(true);
-    claw_mutex.give();
-    return true;
-}
-
-void initialize_systems(int liftLeftPort, int liftRightPort, int liftRotationPort, char clawOpenPort, char clawDownPort) {
+void initialize_systems(int liftLeftPort, int liftRightPort, int liftRotationPort) {
     if (liftLeftPort == liftRightPort) {
         lift_motors = std::make_unique<pros::MotorGroup>(
             std::initializer_list<std::int8_t>{static_cast<std::int8_t>(liftLeftPort)},
@@ -60,8 +41,6 @@ void initialize_systems(int liftLeftPort, int liftRightPort, int liftRotationPor
     }
     lift_motors->set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     lift_rotation = std::make_unique<pros::Rotation>(static_cast<std::int8_t>(liftRotationPort));
-    claw_open = std::make_unique<pros::adi::DigitalOut>(clawOpenPort, false);
-    claw_down = std::make_unique<pros::adi::DigitalOut>(clawDownPort, false);
 }
 
 bool reset_rotation() {
@@ -92,11 +71,6 @@ void coast() {
 }
 
 static bool run_to_angle(double targetAngle, int maxSpeed) {
-    if (!set_claw_up_and_closed()) {
-        hold();
-        console.println("lift move failed: could not set claw up and closed");
-        return false;
-    }
 
     constexpr float kP = 7.0;
     constexpr float kI = 0.0;
@@ -206,10 +180,6 @@ bool move_to_height(double heightInches, int maxSpeed) {
         return false;
     }
 
-    if (!set_claw_up_and_closed()) {
-        lift_move_active.store(false);
-        return false;
-    }
     const pros::task_t task = pros::Task::create([targetAngle, maxSpeed]() {
         run_to_angle(targetAngle, maxSpeed);
         lift_move_active.store(false);
@@ -230,57 +200,7 @@ void wait_until_done() {
     }
 }
 
-void open() {
-  claw_open->set_value(false);
-  return;
-  if (!claw_mutex.take()) {
-        console.println("claw open failed: could not lock claw controls");
-        return;
-    }
-    if (!lift_move_active.load() && claw_open) {
-        claw_opened = true;
-        claw_open->set_value(false);
-    }
-    claw_mutex.give();
-}
-
-void close() {
-    if (!claw_mutex.take()) {
-        console.println("claw close failed: could not lock claw controls");
-        return;
-    }
-    if (!lift_move_active.load() && claw_open) {
-        claw_opened = false;
-        claw_open->set_value(true);
-    }
-    claw_mutex.give();
-}
-
 void up() {
-    if (!claw_mutex.take()) {
-        console.println("claw up failed: could not lock claw controls");
-        return;
-    }
-    if (!lift_move_active.load() && claw_down) {
-        claw_downed = false;
-        claw_down->set_value(true);
-    }
-    claw_mutex.give();
-}
-
-void down() {
-    if (!claw_mutex.take()) {
-        console.println("claw down failed: could not lock claw controls");
-        return;
-    }
-    if (!lift_move_active.load() && claw_down) {
-        claw_downed = true;
-        claw_down->set_value(false);
-    }
-    claw_mutex.give();
-}
-
-void moveUp() {
     if (!lift_motors || lift_move_active.load()) {
         return;
     }
@@ -288,7 +208,7 @@ void moveUp() {
     lift_manual_active = true;
 }
 
-void moveDown() {
+void down() {
     if (!lift_motors || lift_move_active.load()) {
         return;
     }
@@ -296,80 +216,16 @@ void moveDown() {
     lift_manual_active = true;
 }
 
-void toggle_claw_up_down() {
-    if (!claw_mutex.take()) {
-        console.println("claw toggle failed: could not lock claw controls");
-        return;
-    }
-    if (lift_move_active.load() || !claw_down) {
-        claw_mutex.give();
-        return;
-    }
-
-    claw_downed = !claw_downed;
-    claw_down->set_value(claw_downed);
-    claw_mutex.give();
-}
-
-void toggle_claw_open_closed() {
-    if (!claw_mutex.take()) {
-        console.println("claw toggle failed: could not lock claw controls");
-        return;
-    }
-    if (lift_move_active.load() || !claw_open) {
-        claw_mutex.give();
-        return;
-    }
-
-    claw_opened = !claw_opened;
-    claw_open->set_value(claw_opened);
-    claw_mutex.give();
-}
-
 void opcontrol() {
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-        moveDown();
+        down();
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-        moveUp();
+        up();
     } else {
         if (lift_manual_active) {
             hold();
         }
     }
-
-    static bool previousA = false;
-    static bool previousB = false;
-    const bool buttonA = master.get_digital(pros::E_CONTROLLER_DIGITAL_LEFT);
-    const bool buttonB = master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT);
-    if (buttonA && !previousA) toggle_claw_open_closed();
-    if (buttonB && !previousB) toggle_claw_up_down();
-    previousA = buttonA;
-    previousB = buttonB;
-}
-
-void run_claw_test() {
-    if (!claw_mutex.take()) {
-        console.println("claw test failed: could not lock claw controls");
-        return;
-    }
-    if (lift_move_active.load() || !claw_open) {
-        claw_mutex.give();
-        return;
-    }
-
-    claw_opened = false;
-    claw_open->set_value(false);
-    claw_mutex.give();
-    pros::delay(1000);
-    if (!claw_mutex.take()) {
-        console.println("claw test failed: could not lock claw controls");
-        return;
-    }
-    if (!lift_move_active.load() && claw_open) {
-        claw_opened = true;
-        claw_open->set_value(true);
-    }
-    claw_mutex.give();
 }
 
 }

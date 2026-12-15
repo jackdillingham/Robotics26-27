@@ -5,10 +5,24 @@
 // https://ez-robotics.github.io/EZ-Template/
 /////
 
-// These are out of 127
-const int DRIVE_SPEED = 110;
-const int TURN_SPEED = 90;
-const int SWING_SPEED = 110;
+
+extern localization::MCL mcl;
+
+static const ez::pose BL_START_POSE{60.5, -58.75, 90};
+static const ez::pose BR_START_POSE{0, 0, 180};
+static const ez::pose RL_START_POSE{49.75, -61.5, 270};
+static const ez::pose RR_START_POSE{49.75, 61.5, 270};
+static const ez::pose SKILLS_START_POSE{-57.5, 58.5, 90};
+
+namespace {
+  // These are out of 127
+  constexpr int DRIVE_SPEED = 110;
+  constexpr int TURN_SPEED = 90;
+  constexpr int SWING_SPEED = 110;
+  constexpr int SKILLS_SPEED = 80;
+  constexpr int GAME_SPEED = 100;
+  constexpr int SLOW_SPEED = 40;
+}
 
 ///
 // Constants
@@ -47,6 +61,46 @@ void default_constants() {
 
   chassis.pid_angle_behavior_set(ez::shortest);  // Changes the default behavior for turning, this defaults it to the shortest path there
 }
+
+void Autons::Skills() {
+  mcl.disable();
+  chassis.odom_pose_set(SKILLS_START_POSE);
+  //intake::forward(70);
+
+  
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ///
 // Drive Example

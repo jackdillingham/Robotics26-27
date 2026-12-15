@@ -32,7 +32,7 @@ namespace localization {
 MCL::MCL(ez::Drive& chassis, std::vector<DistanceSensor> sensors, Field field, Config config)
     : chassis(chassis), sensors(std::move(sensors)), field(field), config(config) {
     // Refuse settings that make the math undefined or use unreasonable resources.
-    // Nothing starts in this constructor: initialize() must calibrate LemLib first.
+    // Nothing starts in this constructor: initialize() must calibrate the EZ chassis first.
     valid = std::isfinite(field.width) && field.width > 0 && std::isfinite(field.height) &&
             field.height > 0 && std::isfinite(field.centerX) && std::isfinite(field.centerY) &&
             this->sensors.size() >= 2 && config.particles >= 50 && config.particles <= 2000 &&
@@ -122,7 +122,7 @@ void MCL::setPose(ez::pose pose) {
     if (!pose_is_finite(pose)) {
         return;
     }
-    // Reset LemLib and the particles under the same lock. Calling chassis.setPose
+    // Reset EZ odometry and the particles under the same lock. Calling odom_pose_set
     // directly during an update can otherwise look like actual robot movement.
     chassis.odom_pose_set(pose);
     if (valid && inside(pose.x, pose.y)) {
@@ -209,7 +209,7 @@ double MCL::expected(const Particle& particle, const DistanceSensor& sensor) con
 ///
 
 void MCL::update() {
-    // 1. READ HOW FAR LEMLIB SAYS WE MOVED
+    // 1. READ MOTION FROM EZ ODOMETRY
     // Use the change since the last update, not the absolute odometry position.
     const auto current = chassis.odom_pose_get();
     if (!pose_is_finite(current)) {
@@ -360,7 +360,7 @@ void MCL::update() {
     if (agreeingSensors >= 2 && hasDifferentDirections && inside(estimatedX, estimatedY) &&
         std::sqrt(positionVariance) <= config.maxPositionStd &&
         std::sqrt(headingVariance) <= config.maxHeadingStd) {
-        // 7. FEED A SMALL CORRECTION BACK INTO LEMLIB
+        // 7. APPLY A SMALL CORRECTION TO EZ ODOMETRY
         // Apply only correctionGain of the error, then cap its size.
         // Read odometry again so movement during this calculation is preserved.
         auto latest = chassis.odom_pose_get();
